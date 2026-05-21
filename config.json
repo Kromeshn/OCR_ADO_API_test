@@ -1,0 +1,11 @@
+{
+  "vllm_base_url": "http://corpgpt.fishdv.ru:8000/v1",
+  "vllm_model": "QWEN3",
+  "vllm_temperature": 0,
+  "vllm_top_p": 0.8,
+  "vllm_presence_penalty": 1.0,
+  "vllm_timeout_seconds": 200,
+  "vllm_max_tokens": 2048,
+  "max_retry_pages": 5,
+  "render_dpi": 300
+}

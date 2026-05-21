@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "Total Amount Extraction",
+  "description": "Минимальная схема для извлечения поля total_amount из УПД",
+  "required": ["signatory_block_visible", "total_amount_raw", "total_amount"],
+  "properties": {
+    "signatory_block_visible": {
+      "type": "boolean",
+      "description": "true ТОЛЬКО если под таблицей физически виден реквизитный блок подписантов (должности, поля для подписей, дата, печать). false если под таблицей пустое место."
+    },
+    "total_amount_raw": {
+      "type": ["string", "null"],
+      "description": "Дословная цитата итогового числа (самое правое в строке итога). null если signatory_block_visible = false."
+    },
+    "total_amount": {
+      "type": ["string", "null"],
+      "pattern": "^(\\d+\\.\\d{2})?$",
+      "description": "Нормализованное значение: только цифры и точка как разделитель копеек. null если total_amount_raw = null.",
+      "examples": [null, "153180.50", "42000.00", "1234567.89"]
+    }
+  },
+  "additionalProperties": false
+}

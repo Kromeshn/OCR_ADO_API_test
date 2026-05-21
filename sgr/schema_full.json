@@ -1,0 +1,132 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "title": "OCR Document Extraction",
+  "description": "Структура данных для извлечения информации из российских бухгалтерских документов",
+  "required": [
+    "upd_marker_found",
+    "document_header_raw",
+    "advance_invoice_evidence_raw",
+    "upd_status_raw",
+    "upd_nds_raw",
+    "upd_nds_found",
+    "upd_item_category",
+    "document_type",
+    "document_number_raw",
+    "document_number_source2_raw",
+    "document_number",
+    "document_date_raw",
+    "document_date",
+    "tor12_postav_inn_missing",
+    "seller_inn_block_raw",
+    "buyer_inn_block_raw",
+    "seller_inn",
+    "buyer_inn",
+    "signatory_block_visible",
+    "total_amount_raw",
+    "total_amount"
+  ],
+  "properties": {
+    "upd_marker_found": {
+      "type": "boolean",
+      "description": "true если в любом месте документа видно хотя бы одно из: «Статус: 1», «Статус: 2», «Универсальный передаточный документ», «Документ об отгрузке № п/п». Иначе false."
+    },
+    "document_header_raw": {
+      "type": ["string", "null"],
+      "description": "Дословная цитата фразы, которая называет тип документа (как написано на документе). Используется для классификации document_type."
+    },
+    "advance_invoice_evidence_raw": {
+      "type": ["string", "null"],
+      "description": "Дословная цитата первого найденного признака авансового СФ. null для всех остальных типов документов и для обычных СФ без признаков аванса."
+    },
+    "upd_status_raw": {
+      "type": ["string", "null"],
+      "description": "Только для УПД: дословная цитата строки «Статус: 1» или «Статус: 2». Для всех остальных типов — null."
+    },
+    "upd_nds_raw": {
+      "type": ["string", "null"],
+      "description": "Только для УПД: дословная цитата значения ставки НДС из первой непустой строки табличной части. Для всех остальных типов — null."
+    },
+    "upd_nds_found": {
+      "type": ["boolean", "null"],
+      "description": "Только для УПД: true если хотя бы одна строка таблицы содержит НДС > 0% (не «Без НДС», не прочерк, не 0%). null для всех остальных типов."
+    },
+    "upd_item_category": {
+      "type": ["string", "null"],
+      "enum": ["товары", "услуги", "смешанное", null],
+      "description": "Только для УПД: категория строк по смыслу наименования. «товары» — физические предметы; «услуги» — действия/работы (Установка, Монтаж, Ремонт…). Единица и код не являются сигналом. null для всех остальных типов."
+    },
+    "document_type": {
+      "type": "string",
+      "enum": [
+        "УПД",
+        "Авансовый счет-фактура",
+        "Счет-фактура полученный",
+        "Товарная накладная",
+        "Акт",
+        "УКД"
+      ],
+      "description": "Тип документа всегда должен строго называться так, как установлено в параметрах, даже если на скане он называется немного по-другому"
+    },
+    "document_number_raw": {
+      "type": ["string", "null"],
+      "description": "Дословная цитата строки с номером документа из источника"
+    },
+    "document_number_source2_raw": {
+      "type": ["string", "null"],
+      "description": "Только для УПД: дословная цитата номера из строки 5а «Документ об отгрузке». Для всех остальных типов — null."
+    },
+    "document_number": {
+      "type": ["string", "null"],
+      "description": "Номер документа",
+      "examples": ["123", "УПД-456", "№789"]
+    },
+    "document_date_raw": {
+      "type": ["string", "null"],
+      "description": "Дословная цитата даты из шапки рядом с номером документа. Например: \"от 20.01.2026\" или просто \"20.01.2026\"."
+    },
+    "document_date": {
+      "type": ["string", "null"],
+      "pattern": "^(\\d{2}\\.\\d{2}\\.\\d{4})?$",
+      "description": "Дата документа в формате ДД.ММ.ГГГГ, нормализованная из document_date_raw.",
+      "examples": ["20.01.2026", "15.12.2025"]
+    },
+    "tor12_postav_inn_missing": {
+      "type": "boolean",
+      "description": "Только для ТОРГ-12: true если блок «Поставщик» не содержит ИНН организации (только банковские реквизиты или пусто). Для всех других типов документов — false."
+    },
+    "seller_inn_block_raw": {
+      "type": ["string", "null"],
+      "description": "Дословная цитата блока с реквизитами поставщика/продавца/исполнителя и его ИНН"
+    },
+    "buyer_inn_block_raw": {
+      "type": ["string", "null"],
+      "description": "Дословная цитата блока с реквизитами покупателя/грузополучателя/заказчика и его ИНН"
+    },
+    "seller_inn": {
+      "type": ["string", "null"],
+      "pattern": "^(\\d{10}|\\d{12})?$",
+      "description": "ИНН продавца (только цифры, 10 или 12 знаков)"
+    },
+    "buyer_inn": {
+      "type": ["string", "null"],
+      "pattern": "^(\\d{10}|\\d{12})?$",
+      "description": "ИНН покупателя (только цифры, 10 или 12 знаков)"
+    },
+    "signatory_block_visible": {
+      "type": "boolean",
+      "description": "true ТОЛЬКО если под таблицей физически виден реквизитный блок подписантов (должности, поля для подписей, дата, печать). false если под таблицей пустое место."
+    },
+    "total_amount_raw": {
+      "type": ["string", "null"],
+      "description": "Дословная цитата итогового числа (самое правое в строке итога). null если signatory_block_visible = false."
+    },
+    "total_amount": {
+      "type": ["string", "null"],
+      "pattern": "^(\\d+\\.\\d{2})?$",
+      "description": "Нормализованное значение: только цифры и точка как разделитель копеек. null если total_amount_raw = null.",
+      "examples": ["1463.70", "153180.50", "42000.00", "1234567.89"]
+    }
+  },
+  "additionalProperties": false
+}
